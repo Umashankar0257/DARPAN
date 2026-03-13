@@ -1,0 +1,29 @@
+# HR SQL AI Assistant - Requirements
+# Install with: pip install -r requirements.txt
+
+# Core LLM & Orchestration
+langchain==0.3.14
+langchain-community==0.3.14
+langchain-ollama==0.2.3
+langgraph==0.2.73
+
+# Vector Database (RAG)
+chromadb>=1.5.0
+
+# Document Loading (for HR policy PDFs)
+pypdf==5.1.0
+docx2txt==0.8
+
+# SQL
+sqlalchemy==2.0.36
+
+# Streamlit UI
+streamlit==1.42.0
+
+# Evaluation
+ragas==0.2.6
+datasets==3.2.0
+
+# Utilities
+python-dotenv==1.0.1
+tiktoken==0.8.0

@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR SQL AI Assistant — Complete Architecture Roadmap</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&display=swap');
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Inter', Arial, sans-serif;
+    background: #f0f4f8;
+    color: #1a202c;
+    line-height: 1.7;
+  }
+
+  .cover {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f3460 100%);
+    color: white;
+    text-align: center;
+    padding: 80px 40px;
+  }
+  .cover h1 { font-size: 42px; font-weight: 900; margin-bottom: 16px; letter-spacing: -1px; }
+  .cover h1 span { color: #60a5fa; }
+  .cover p { font-size: 20px; color: #94a3b8; margin-bottom: 40px; }
+  .cover .badges { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+  .badge { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2); color: white; padding: 8px 18px; border-radius: 50px; font-size: 14px; }
+
+  .content { max-width: 1100px; margin: 0 auto; padding: 40px 20px 80px; }
+
+  .section { margin-bottom: 60px; }
+  .section-header {
+    display: flex; align-items: center; gap: 14px;
+    background: linear-gradient(90deg, #1e3a5f, #0f172a);
+    color: white; padding: 18px 28px; border-radius: 12px;
+    margin-bottom: 30px;
+  }
+  .section-header .num { font-size: 36px; font-weight: 900; color: #60a5fa; }
+  .section-header h2 { font-size: 24px; font-weight: 700; }
+
+  .diagram-img {
+    width: 100%; border-radius: 16px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.15);
+    border: 2px solid #e2e8f0;
+    display: block; margin: 0 auto;
+  }
+
+  /* Architecture Flow - pure CSS */
+  .flow-wrap { background: #0f172a; border-radius: 16px; padding: 40px; color: white; }
+  .flow-box {
+    border-radius: 10px; padding: 14px 20px;
+    text-align: center; font-weight: 600; font-size: 15px;
+    margin: 0 auto;
+  }
+  .flow-arrow { text-align: center; font-size: 28px; color: #60a5fa; margin: 6px 0; }
+  .flow-row { display: flex; justify-content: center; gap: 20px; margin: 10px 0; }
+  .flow-col { display: flex; flex-direction: column; align-items: center; flex: 1; }
+  .flow-line { width: 2px; background: #60a5fa; height: 30px; margin: 0 auto; }
+  .flow-h-line { height: 2px; background: #60a5fa; flex: 1; margin-top: 20px; }
+
+  .b-blue   { background: #1d4ed8; color: white; }
+  .b-teal   { background: #0d9488; color: white; }
+  .b-purple { background: #7c3aed; color: white; }
+  .b-orange { background: #ea580c; color: white; }
+  .b-red    { background: #dc2626; color: white; }
+  .b-green  { background: #16a34a; color: white; }
+  .b-slate  { background: #334155; color: white; }
+  .b-yellow { background: #d97706; color: white; }
+
+  /* Phase cards */
+  .phases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .phase-card {
+    border-radius: 14px; padding: 24px 20px;
+    color: white; box-shadow: 0 4px 20px rgba(0,0,0,0.15);
+  }
+  .phase-card .ph-num { font-size: 32px; font-weight: 900; margin-bottom: 4px; }
+  .phase-card h3 { font-size: 18px; font-weight: 700; margin-bottom: 12px; }
+  .phase-card ul { list-style: none; font-size: 14px; line-height: 2; }
+  .phase-card ul li::before { content: "✓ "; color: rgba(255,255,255,0.7); }
+  .phase-card .dur { margin-top: 14px; font-size: 13px; background: rgba(255,255,255,0.15); display: inline-block; padding: 4px 12px; border-radius: 50px; }
+
+  /* Tech stack table */
+  table { width: 100%; border-collapse: collapse; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+  thead tr { background: #1e3a5f; color: white; }
+  th { padding: 16px 20px; text-align: left; font-size: 15px; }
+  tbody tr:nth-child(even) { background: #f8fafc; }
+  tbody tr:nth-child(odd) { background: white; }
+  td { padding: 14px 20px; font-size: 15px; border-bottom: 1px solid #e2e8f0; }
+  td:first-child { font-weight: 700; color: #1e3a5f; }
+
+  /* Question categories */
+  .q-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .q-card { background: white; border-radius: 12px; padding: 22px; box-shadow: 0 2px 12px rgba(0,0,0,0.06); border-left: 5px solid; }
+  .q-card h4 { font-size: 16px; font-weight: 700; margin-bottom: 12px; }
+  .q-card ul { list-style: none; font-size: 14px; color: #475569; }
+  .q-card ul li { padding: 4px 0; }
+  .q-card ul li::before { content: "→ "; color: #94a3b8; }
+  .q-card.sql  { border-color: #3b82f6; } .q-card.sql h4  { color: #1d4ed8; }
+  .q-card.rag  { border-color: #8b5cf6; } .q-card.rag h4  { color: #6d28d9; }
+  .q-card.hyb  { border-color: #f59e0b; } .q-card.hyb h4  { color: #b45309; }
+  .q-card.gen  { border-color: #10b981; } .q-card.gen h4  { color: #047857; }
+
+  /* Conversation examples */
+  .conv { background: #0f172a; border-radius: 14px; padding: 28px; margin-bottom: 20px; color: white; }
+  .conv h4 { color: #60a5fa; font-size: 16px; margin-bottom: 16px; border-bottom: 1px solid #1e3a5f; padding-bottom: 10px; }
+  .msg { display: flex; gap: 12px; margin-bottom: 14px; }
+  .msg .role { min-width: 90px; font-weight: 700; font-size: 13px; padding: 4px 10px; border-radius: 50px; text-align: center; }
+  .msg .role.emp  { background: #1d4ed8; }
+  .msg .role.ai   { background: #16a34a; }
+  .msg .role.sys  { background: #7c3aed; font-size: 11px; }
+  .msg .text { font-size: 14px; line-height: 1.7; color: #e2e8f0; background: #1e293b; border-radius: 10px; padding: 10px 16px; flex: 1; }
+  .msg .text code { background: #0f172a; border: 1px solid #334155; padding: 2px 6px; border-radius: 4px; font-size: 12px; color: #60a5fa; }
+
+  /* Guardrails */
+  .guard-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  .guard-card { border-radius: 12px; padding: 22px; text-align: center; }
+  .guard-card .icon { font-size: 40px; margin-bottom: 12px; }
+  .guard-card h4 { font-size: 16px; font-weight: 700; margin-bottom: 10px; }
+  .guard-card p  { font-size: 14px; color: #4b5563; line-height: 1.6; }
+  .guard-card.g1 { background: #eff6ff; border: 2px solid #bfdbfe; }
+  .guard-card.g2 { background: #f0fdf4; border: 2px solid #bbf7d0; }
+  .guard-card.g3 { background: #fef3c7; border: 2px solid #fde68a; }
+
+  /* Folder structure */
+  .folder { background: #0f172a; color: #e2e8f0; border-radius: 14px; padding: 28px; font-family: 'Courier New', monospace; font-size: 14px; line-height: 2; }
+  .folder .d { color: #60a5fa; font-weight: 700; }
+  .folder .f { color: #a3e635; }
+  .folder .c { color: #94a3b8; font-size: 12px; margin-left: 8px; }
+
+  /* Schema */
+  .schema-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+  .schema-card { background: white; border-radius: 12px; padding: 20px; box-shadow: 0 2px 12px rgba(0,0,0,0.07); border-top: 4px solid; }
+  .schema-card h4 { font-size: 15px; font-weight: 700; margin-bottom: 14px; }
+  .schema-card table { box-shadow: none; border-radius: 0; }
+  .schema-card table th { background: #f1f5f9; color: #1e3a5f; font-size: 13px; padding: 8px 12px; }
+  .schema-card table td { font-size: 13px; padding: 8px 12px; }
+  .col-pk { color: #d97706; font-weight: 700; }
+  .col-fk { color: #7c3aed; }
+  .col-type { color: #0d9488; font-size: 12px; }
+
+  .s1 { border-color: #3b82f6; } .s1 h4 { color: #1d4ed8; }
+  .s2 { border-color: #8b5cf6; } .s2 h4 { color: #6d28d9; }
+  .s3 { border-color: #f59e0b; } .s3 h4 { color: #b45309; }
+  .s4 { border-color: #10b981; } .s4 h4 { color: #047857; }
+
+  /* Info boxes */
+  .info-box { border-radius: 12px; padding: 20px 24px; margin: 20px 0; display: flex; gap: 16px; align-items: flex-start; }
+  .info-box .ico { font-size: 28px; }
+  .info-box p { font-size: 15px; line-height: 1.7; }
+  .info-box.tip { background: #f0fdf4; border: 1px solid #86efac; }
+  .info-box.warn { background: #fff7ed; border: 1px solid #fdba74; }
+  .info-box.imp  { background: #eff6ff; border: 1px solid #93c5fd; }
+
+  .page-break { page-break-before: always; }
+  footer { text-align: center; padding: 40px; background: #0f172a; color: #475569; font-size: 14px; }
+</style>
+</head>
+<body>
+
+<!-- COVER -->
+<div class="cover">
+  <h1>HR <span>SQL AI</span> Assistant</h1>
+  <h1 style="font-size:28px; color:#94a3b8; font-weight:400; margin-top:8px;">Complete Architecture Roadmap</h1>
+  <p>Build an enterprise-grade HR chatbot with local AI — fully pictorial guide</p>
+  <div class="badges">
+    <span class="badge">🦙 Ollama (Local LLM)</span>
+    <span class="badge">🖥️ Streamlit</span>
+    <span class="badge">🧠 LangGraph</span>
+    <span class="badge">🔍 LangChain SQL Agent</span>
+    <span class="badge">📦 ChromaDB RAG</span>
+    <span class="badge">🗃️ SQLite</span>
+  </div>
+</div>
+
+<div class="content">
+
+<!-- ===================== SECTION 1: FULL ARCHITECTURE ===================== -->
+<div class="section">
+  <div class="section-header"><span class="num">1</span><h2>Full Production Architecture</h2></div>
+
+  <div class="flow-wrap">
+    <div style="text-align:center; font-size:13px; color:#64748b; margin-bottom:20px;">READ TOP → BOTTOM : Question goes in, friendly answer comes out</div>
+
+    <!-- User -->
+    <div class="flow-box b-blue" style="max-width:320px;">👤 HR Employee<br><small style="font-weight:400; color:#bfdbfe">"How many leaves do I have left?"</small></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box b-teal" style="max-width:320px;">🖥️ Streamlit Chat UI</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box b-purple" style="max-width:600px;">🧠 LangGraph Orchestrator — Intent Router<br><small style="font-weight:400; color:#ddd6fe">Classifies: Is this SQL? Policy? Hybrid? General?</small></div>
+    <div class="flow-arrow">↓</div>
+
+    <!-- 3 branches -->
+    <div class="flow-row" style="align-items:flex-start; gap:16px; margin: 10px 0;">
+      <div class="flow-col">
+        <div class="flow-box b-blue" style="width:100%;">🔍 SQL Agent<br><small style="font-weight:400">LangChain SQLAgent</small></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box b-slate" style="width:100%; font-size:13px;">
+          🗃️ SQLite HR Database<br>
+          <small style="color:#94a3b8">• employees<br>• leave_balance<br>• payroll<br>• attendance</small>
+        </div>
+      </div>
+      <div class="flow-col">
+        <div class="flow-box b-purple" style="width:100%;">📖 RAG Retriever<br><small style="font-weight:400">ChromaDB Vector Search</small></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box b-slate" style="width:100%; font-size:13px;">
+          📄 Policy Documents → 📦 Vector DB<br>
+          <small style="color:#94a3b8">• leave_rules.pdf<br>• hr_manual.pdf<br>• salary_policy.pdf</small>
+        </div>
+      </div>
+      <div class="flow-col">
+        <div class="flow-box b-yellow" style="width:100%;">💬 General Fallback<br><small style="font-weight:400">Ollama Direct</small></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box b-slate" style="width:100%; font-size:13px;">
+          Greetings / How-to<br><small style="color:#94a3b8">Casual HR conversation</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="flow-arrow">↓ &nbsp; All paths converge ↓</div>
+    <div class="flow-box b-orange" style="max-width:380px;">🦙 Ollama LLM Engine<br><small style="font-weight:400; color:#fed7aa">Llama3 / Mistral / Phi-3</small></div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box b-red" style="max-width:380px;">🛡️ Guardrails &amp; Hallucination Check</div>
+    <div class="flow-arrow">↓</div>
+    <div class="flow-box b-green" style="max-width:380px;">✅ User-Friendly HR Answer</div>
+
+    <!-- Memory floating note -->
+    <div style="margin-top:24px; background:#1e293b; border:1px solid #334155; border-radius:10px; padding:14px 20px; max-width:400px; margin-left:auto; margin-right:auto; text-align:center; font-size:14px; color:#a5b4fc;">
+      💬 Chat Memory (ConversationBufferMemory) ↔ connected to Orchestrator<br>
+      <small style="color:#64748b">Remembers last 5 turns for context</small>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 2: QUESTION ROUTING ===================== -->
+<div class="section">
+  <div class="section-header"><span class="num">2</span><h2>Question Routing — What Goes Where</h2></div>
+  <div class="q-grid">
+    <div class="q-card sql">
+      <h4>🔍 SQL Path — Employee Data Questions</h4>
+      <ul>
+        <li>How many leaves do I have left?</li>
+        <li>What is my current basic salary?</li>
+        <li>When is my retirement date?</li>
+        <li>What is my date of joining?</li>
+        <li>List employees retiring this year</li>
+        <li>Show employees with leave &lt; 5 days</li>
+        <li>What is my current designation?</li>
+      </ul>
+      <p style="margin-top:12px; font-size:13px; color:#64748b;">→ Routes to <strong>SQL Agent → SQLite DB</strong></p>
+    </div>
+    <div class="q-card rag">
+      <h4>📖 RAG Path — Policy Questions</h4>
+      <ul>
+        <li>How many maternity leaves are allowed?</li>
+        <li>What is the leave encashment policy?</li>
+        <li>Can I carry forward unused leave?</li>
+        <li>What is the probation period rule?</li>
+        <li>What is DA calculation method?</li>
+        <li>What are transfer rules?</li>
+        <li>What is the grievance procedure?</li>
+      </ul>
+      <p style="margin-top:12px; font-size:13px; color:#64748b;">→ Routes to <strong>RAG → ChromaDB → Policy PDFs</strong></p>
+    </div>
+    <div class="q-card hyb">
+      <h4>🔀 Hybrid Path — Data + Policy</h4>
+      <ul>
+        <li>Can I encash my earned leave at retirement?</li>
+        <li>How much pension will I get?</li>
+        <li>Am I eligible for promotion?</li>
+        <li>Can I combine my CL and EL?</li>
+        <li>How many more service years left?</li>
+      </ul>
+      <p style="margin-top:12px; font-size:13px; color:#64748b;">→ Routes to <strong>BOTH SQL + RAG, then merges</strong></p>
+    </div>
+    <div class="q-card gen">
+      <h4>💬 General Path — Conversation</h4>
+      <ul>
+        <li>Hello / Hi</li>
+        <li>How do I use this bot?</li>
+        <li>What can you help me with?</li>
+        <li>Thank you</li>
+        <li>What is my employee ID?</li>
+      </ul>
+      <p style="margin-top:12px; font-size:13px; color:#64748b;">→ Routes to <strong>Direct Ollama LLM response</strong></p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 3: DATABASE SCHEMA ===================== -->
+<div class="section">
+  <div class="section-header"><span class="num">3</span><h2>SQLite Database Schema (4 Core Tables)</h2></div>
+
+  <div class="info-box imp">
+    <span class="ico">💡</span>
+    <p>The LLM <strong>never sees the full table data</strong>. It only receives the <strong>schema</strong> (column names + types) and uses that to generate SQL. Only the result rows from your query are sent back to the LLM for formatting.</p>
+  </div>
+
+  <div class="schema-grid">
+    <div class="schema-card s1">
+      <h4>📋 employees</h4>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td class="col-pk">employee_id</td><td class="col-type">INTEGER</td><td>PK</td></tr>
+          <tr><td>name</td><td class="col-type">TEXT</td><td></td></tr>
+          <tr><td>designation</td><td class="col-type">TEXT</td><td></td></tr>
+          <tr><td>grade</td><td class="col-type">TEXT</td><td></td></tr>
+          <tr><td>department</td><td class="col-type">TEXT</td><td></td></tr>
+          <tr><td>division</td><td class="col-type">TEXT</td><td></td></tr>
+          <tr><td>service_status</td><td class="col-type">TEXT</td><td>probation/perm</td></tr>
+          <tr><td>date_of_joining</td><td class="col-type">DATE</td><td></td></tr>
+          <tr><td>retirement_date</td><td class="col-type">DATE</td><td></td></tr>
+          <tr><td>reporting_officer</td><td class="col-type">TEXT</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="schema-card s2">
+      <h4>🏖️ leave_balance</h4>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td class="col-pk">id</td><td class="col-type">INTEGER</td><td>PK</td></tr>
+          <tr><td class="col-fk">employee_id</td><td class="col-type">INTEGER</td><td>FK</td></tr>
+          <tr><td>casual_leave</td><td class="col-type">INTEGER</td><td>CL</td></tr>
+          <tr><td>earned_leave</td><td class="col-type">INTEGER</td><td>EL</td></tr>
+          <tr><td>half_pay_leave</td><td class="col-type">INTEGER</td><td>HPL</td></tr>
+          <tr><td>medical_leave</td><td class="col-type">INTEGER</td><td></td></tr>
+          <tr><td>maternity_leave</td><td class="col-type">INTEGER</td><td></td></tr>
+          <tr><td>year</td><td class="col-type">INTEGER</td><td>e.g. 2026</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="schema-card s3">
+      <h4>💰 payroll</h4>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td class="col-pk">id</td><td class="col-type">INTEGER</td><td>PK</td></tr>
+          <tr><td class="col-fk">employee_id</td><td class="col-type">INTEGER</td><td>FK</td></tr>
+          <tr><td>basic_salary</td><td class="col-type">REAL</td><td></td></tr>
+          <tr><td>da</td><td class="col-type">REAL</td><td>Dearness Allowance</td></tr>
+          <tr><td>hra</td><td class="col-type">REAL</td><td>House Rent</td></tr>
+          <tr><td>gross_salary</td><td class="col-type">REAL</td><td></td></tr>
+          <tr><td>net_salary</td><td class="col-type">REAL</td><td></td></tr>
+          <tr><td>pf_deduction</td><td class="col-type">REAL</td><td></td></tr>
+          <tr><td>pay_month</td><td class="col-type">DATE</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="schema-card s4">
+      <h4>📅 attendance</h4>
+      <table>
+        <thead><tr><th>Column</th><th>Type</th><th>Note</th></tr></thead>
+        <tbody>
+          <tr><td class="col-pk">id</td><td class="col-type">INTEGER</td><td>PK</td></tr>
+          <tr><td class="col-fk">employee_id</td><td class="col-type">INTEGER</td><td>FK</td></tr>
+          <tr><td>attendance_date</td><td class="col-type">DATE</td><td></td></tr>
+          <tr><td>status</td><td class="col-type">TEXT</td><td>Present/Absent/Leave</td></tr>
+          <tr><td>check_in</td><td class="col-type">TIME</td><td></td></tr>
+          <tr><td>check_out</td><td class="col-type">TIME</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 4: RAG PIPELINE ===================== -->
+<div class="section">
+  <div class="section-header"><span class="num">4</span><h2>RAG Pipeline — HR Policy Document Retrieval</h2></div>
+
+  <div class="flow-wrap">
+    <div style="font-size:13px; color:#64748b; text-align:center; margin-bottom:20px;">Two stages: One-time ingestion → Real-time retrieval per query</div>
+
+    <div class="flow-row" style="align-items:flex-start;">
+      <!-- Ingestion -->
+      <div class="flow-col" style="flex:1;">
+        <div style="color:#60a5fa; font-weight:700; font-size:14px; margin-bottom:12px; border-bottom:1px solid #334155; padding-bottom:8px; width:100%; text-align:center;">📥 ONE-TIME INGESTION</div>
+        <div class="flow-box b-slate" style="width:100%; font-size:13px;">📄 HR Policy PDFs<br><small style="color:#94a3b8">leave_rules.pdf, hr_manual.pdf</small></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box b-slate" style="width:100%; font-size:13px;">📖 Document Loader<br><small style="color:#94a3b8">PyPDF2 / Docx2txt</small></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box b-slate" style="width:100%; font-size:13px;">✂️ Text Chunker<br><small style="color:#94a3b8">~500 tokens / chunk, 50 overlap</small></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box b-slate" style="width:100%; font-size:13px;">🔢 Embeddings<br><small style="color:#94a3b8">nomic-embed-text (Ollama local)</small></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box b-purple" style="width:100%;">📦 ChromaDB Vector Store<br><small style="font-weight:400; color:#ddd6fe">(saved once, reused forever)</small></div>
+      </div>
+
+      <!-- Divider -->
+      <div style="width:2px; background:#334155; min-height:300px; margin:0 24px;"></div>
+
+      <!-- Retrieval -->
+      <div class="flow-col" style="flex:1;">
+        <div style="color:#a3e635; font-weight:700; font-size:14px; margin-bottom:12px; border-bottom:1px solid #334155; padding-bottom:8px; width:100%; text-align:center;">🔍 REAL-TIME RETRIEVAL (per query)</div>
+        <div class="flow-box b-blue" style="width:100%; font-size:13px;">❓ User Policy Question<br><small style="color:#bfdbfe">"What is maternity leave rule?"</small></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box b-slate" style="width:100%; font-size:13px;">🔢 Query Embedding</div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box b-purple" style="width:100%; font-size:13px;">📦 ChromaDB Similarity Search<br><small style="font-weight:400; color:#ddd6fe">Top-3 most relevant chunks</small></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box b-slate" style="width:100%; font-size:13px;">📝 Retrieved Context<br><small style="color:#94a3b8">"Female employees entitled to<br>180 days maternity leave..."</small></div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box b-orange" style="width:100%; font-size:13px;">🦙 Ollama LLM formulates answer</div>
+        <div class="flow-arrow">↓</div>
+        <div class="flow-box b-green" style="width:100%; font-size:13px;">✅ Policy Answer to User</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 5: GUARDRAILS ===================== -->
+<div class="section">
+  <div class="section-header"><span class="num">5</span><h2>Guardrails — Preventing Hallucination</h2></div>
+
+  <div class="info-box warn">
+    <span class="ico">⚠️</span>
+    <p>LLMs sometimes <strong>invent answers</strong>. In an HR system this is dangerous — wrong leave balance or wrong policy = real impact on employees. Three layers of protection must be applied.</p>
+  </div>
+
+  <div class="guard-grid">
+    <div class="guard-card g1">
+      <div class="icon">🔗</div>
+      <h4>Retrieval Grounding</h4>
+      <p>LLM must only answer from SQL result rows or RAG-retrieved paragraphs. If no context found → return standard "not found" message. Never answer from model memory alone.</p>
+    </div>
+    <div class="guard-card g2">
+      <h4 style="margin-top:10px;">🛡️ System Prompt Guard</h4>
+      <div class="icon" style="font-size:24px;"></div>
+      <p>Inject this into every prompt:<br><em>"If the information is not in the provided database result or policy document, respond: <strong>I couldn't find that in HR records. Please contact HR directly.</strong>"</em></p>
+    </div>
+    <div class="guard-card g3">
+      <div class="icon">🔒</div>
+      <h4>SQL Safety Check</h4>
+      <p>Before executing any generated SQL, validate it:<br>
+      ✅ Allow: SELECT<br>
+      ❌ Block: DELETE · UPDATE · DROP · INSERT<br>
+      Use <code>read_only=True</code> in SQLDatabaseToolkit.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 6: CONVERSATION EXAMPLES ===================== -->
+<div class="section">
+  <div class="section-header"><span class="num">6</span><h2>Example Conversations (End-to-End)</h2></div>
+
+  <div class="conv">
+    <h4>Example A — SQL Query (Leave Balance)</h4>
+    <div class="msg"><span class="role emp">Employee</span><span class="text">How many leaves do I have left?</span></div>
+    <div class="msg"><span class="role sys">Router</span><span class="text">→ SQL Path detected. Query: <code>SELECT casual_leave, earned_leave, half_pay_leave FROM leave_balance WHERE employee_id = 'EMP042'</code></span></div>
+    <div class="msg"><span class="role ai">AI</span><span class="text">Here is your current leave balance for 2026:<br>• Casual Leave (CL) &nbsp;&nbsp;&nbsp;: <strong>4 days</strong><br>• Earned Leave (EL) &nbsp;&nbsp;: <strong>12 days</strong><br>• Half Pay Leave (HPL): <strong>6 days</strong></span></div>
+  </div>
+
+  <div class="conv">
+    <h4>Example B — RAG Policy Query</h4>
+    <div class="msg"><span class="role emp">Employee</span><span class="text">What is the maternity leave policy?</span></div>
+    <div class="msg"><span class="role sys">Router</span><span class="text">→ RAG Path. Retrieved from: hr_manual.pdf, Section 4.2</span></div>
+    <div class="msg"><span class="role ai">AI</span><span class="text">As per HR Policy (Section 4.2):<br>Female employees are entitled to <strong>180 days of paid maternity leave</strong>. This can be availed before or after delivery. A valid medical certificate must be submitted to the HR department.</span></div>
+  </div>
+
+  <div class="conv">
+    <h4>Example C — Hybrid Query (SQL + Policy)</h4>
+    <div class="msg"><span class="role emp">Employee</span><span class="text">Can I encash my earned leave at retirement?</span></div>
+    <div class="msg"><span class="role sys">Router</span><span class="text">→ Hybrid Path. SQL: EL balance = 245. RAG: Max encashment = 300 days.</span></div>
+    <div class="msg"><span class="role ai">AI</span><span class="text">Yes! According to HR policy, employees can encash up to <strong>300 days</strong> of Earned Leave at retirement.<br>Your current EL balance is <strong>245 days</strong>, all of which are eligible for encashment at the prevailing rate.</span></div>
+  </div>
+
+  <div class="conv">
+    <h4>Example D — Chat Memory (Multi-turn Context)</h4>
+    <div class="msg"><span class="role emp">Employee</span><span class="text">How many Casual Leaves do I have?</span></div>
+    <div class="msg"><span class="role ai">AI</span><span class="text">You have <strong>4 Casual Leaves</strong> remaining for 2026.</span></div>
+    <div class="msg"><span class="role emp">Employee</span><span class="text">Can I carry them forward?</span></div>
+    <div class="msg"><span class="role sys">Memory</span><span class="text">"them" resolved to Casual Leaves from previous turn</span></div>
+    <div class="msg"><span class="role ai">AI</span><span class="text">Casual Leaves <strong>cannot be carried forward</strong> to the next year as per HR policy. Unused CL lapses on 31st December each year. You may consider applying for leave before year-end.</span></div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 7: TECH STACK ===================== -->
+<div class="section">
+  <div class="section-header"><span class="num">7</span><h2>Full Tech Stack</h2></div>
+  <table>
+    <thead>
+      <tr><th>Layer</th><th>Technology</th><th>Purpose</th><th>Cost</th></tr>
+    </thead>
+    <tbody>
+      <tr><td>UI</td><td>Streamlit</td><td>Chat interface for employees</td><td>Free</td></tr>
+      <tr><td>Orchestration</td><td>LangGraph</td><td>Route SQL / RAG / General paths</td><td>Free</td></tr>
+      <tr><td>SQL Agent</td><td>LangChain SQLAgent</td><td>Convert questions → SQL → results</td><td>Free</td></tr>
+      <tr><td>RAG Vector DB</td><td>ChromaDB</td><td>Store &amp; search policy document chunks</td><td>Free (local)</td></tr>
+      <tr><td>Embeddings</td><td>nomic-embed-text (Ollama)</td><td>Convert text to vectors, 100% local</td><td>Free</td></tr>
+      <tr><td>LLM</td><td>Ollama — Llama3 / Mistral</td><td>Generate SQL, understand questions, format answers</td><td>Free (local)</td></tr>
+      <tr><td>Database</td><td>SQLite (your existing DB)</td><td>HR employee data storage</td><td>Free</td></tr>
+      <tr><td>Memory</td><td>LangChain ConversationBufferMemory</td><td>Remember last 5 turns of chat</td><td>Free</td></tr>
+      <tr><td>Guardrails</td><td>Custom prompts + output validator</td><td>Block hallucinations, prevent bad SQL</td><td>Free</td></tr>
+      <tr><td>Evaluation</td><td>RAGAS</td><td>Measure answer correctness + hallucination rate</td><td>Free</td></tr>
+      <tr><td>Fine-tuning (optional)</td><td>QLoRA via HuggingFace PEFT</td><td>Teach model HR abbreviations (EL, CL, DA, HPL)</td><td>GPU needed</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ===================== SECTION 8: BUILD PHASES ===================== -->
+<div class="section">
+  <div class="section-header"><span class="num">8</span><h2>Build Phases — Step-by-Step Roadmap</h2></div>
+  <div class="phases">
+    <div class="phase-card" style="background: linear-gradient(135deg, #064e3b, #065f46);">
+      <div class="ph-num">01</div>
+      <h3>🔧 Foundation</h3>
+      <ul>
+        <li>Install Python packages</li>
+        <li>Create SQLite DB with schema</li>
+        <li>Insert sample employee data</li>
+        <li>Build Streamlit chat UI</li>
+        <li>Connect Ollama (llama3)</li>
+        <li>Test "Hello from LLM"</li>
+      </ul>
+      <span class="dur">⏱ 3–4 days</span>
+    </div>
+    <div class="phase-card" style="background: linear-gradient(135deg, #1e3a8a, #1d4ed8);">
+      <div class="ph-num">02</div>
+      <h3>🤖 SQL Agent</h3>
+      <ul>
+        <li>Setup LangChain SQLAgent</li>
+        <li>Connect to SQLite DB</li>
+        <li>Configure read-only mode</li>
+        <li>Test 20 SQL questions</li>
+        <li>Validate query accuracy</li>
+      </ul>
+      <span class="dur">⏱ 3 days</span>
+    </div>
+    <div class="phase-card" style="background: linear-gradient(135deg, #4c1d95, #6d28d9);">
+      <div class="ph-num">03</div>
+      <h3>📚 RAG Pipeline</h3>
+      <ul>
+        <li>Prepare HR policy PDFs</li>
+        <li>Run ingestion pipeline</li>
+        <li>Build ChromaDB store</li>
+        <li>Setup retriever chain</li>
+        <li>Test 20 policy questions</li>
+      </ul>
+      <span class="dur">⏱ 3 days</span>
+    </div>
+    <div class="phase-card" style="background: linear-gradient(135deg, #7c2d12, #c2410c);">
+      <div class="ph-num">04</div>
+      <h3>🧠 LangGraph Router</h3>
+      <ul>
+        <li>Build intent classifier</li>
+        <li>Create SQL/RAG/Hybrid paths</li>
+        <li>Wire all agents together</li>
+        <li>Test routing accuracy</li>
+        <li>Handle edge cases</li>
+      </ul>
+      <span class="dur">⏱ 3 days</span>
+    </div>
+    <div class="phase-card" style="background: linear-gradient(135deg, #134e4a, #0f766e);">
+      <div class="ph-num">05</div>
+      <h3>🛡️ Polish</h3>
+      <ul>
+        <li>Add chat memory (5 turns)</li>
+        <li>Add guardrails system prompt</li>
+        <li>SQL safety validator</li>
+        <li>Format responses nicely</li>
+        <li>UI polish in Streamlit</li>
+      </ul>
+      <span class="dur">⏱ 2 days</span>
+    </div>
+    <div class="phase-card" style="background: linear-gradient(135deg, #713f12, #b45309);">
+      <div class="ph-num">06</div>
+      <h3>📊 Evaluate</h3>
+      <ul>
+        <li>Create 100-question eval set</li>
+        <li>Run RAGAS evaluation</li>
+        <li>Measure hallucination rate</li>
+        <li>Measure SQL accuracy</li>
+        <li>QLoRA fine-tune (if needed)</li>
+      </ul>
+      <span class="dur">⏱ 3–5 days</span>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 9: FOLDER STRUCTURE ===================== -->
+<div class="section">
+  <div class="section-header"><span class="num">9</span><h2>Project Folder Structure</h2></div>
+  <div class="folder">
+    <div><span class="d">hr-ai-assistant/</span></div>
+    <div>&nbsp;&nbsp;<span class="f">app.py</span> <span class="c"># Streamlit main UI — run with: streamlit run app.py</span></div>
+    <br>
+    <div>&nbsp;&nbsp;<span class="d">agents/</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">sql_agent.py</span> <span class="c"># LangChain SQL Agent setup</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">rag_agent.py</span> <span class="c"># ChromaDB RAG retriever</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">router.py</span> <span class="c"># LangGraph intent router (SQL / RAG / Hybrid / General)</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">tools.py</span> <span class="c"># Tool definitions: get_leave_balance(), get_salary_details()</span></div>
+    <br>
+    <div>&nbsp;&nbsp;<span class="d">database/</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">hr.db</span> <span class="c"># Your SQLite HR database</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">schema.sql</span> <span class="c"># DB schema (employees, leave_balance, payroll, attendance)</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">seed_data.py</span> <span class="c"># Script to insert sample employee records</span></div>
+    <br>
+    <div>&nbsp;&nbsp;<span class="d">data/</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">leave_rules.pdf</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">hr_manual.pdf</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">salary_policy.pdf</span></div>
+    <br>
+    <div>&nbsp;&nbsp;<span class="d">embeddings/</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="d">chroma_store/</span> <span class="c"># Persisted ChromaDB vector store (auto-generated)</span></div>
+    <br>
+    <div>&nbsp;&nbsp;<span class="d">utils/</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">prompts.py</span> <span class="c"># System prompts for SQL agent, RAG agent</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">guardrails.py</span> <span class="c"># Hallucination detection + SQL safety checks</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">memory.py</span> <span class="c"># ConversationBufferMemory management</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">evaluator.py</span> <span class="c"># RAGAS evaluation runner</span></div>
+    <br>
+    <div>&nbsp;&nbsp;<span class="d">ingest/</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">ingest_documents.py</span> <span class="c"># Run once: PDF → ChromaDB pipeline</span></div>
+    <br>
+    <div>&nbsp;&nbsp;<span class="d">eval/</span></div>
+    <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="f">test_questions.json</span> <span class="c"># 100-question evaluation dataset</span></div>
+    <br>
+    <div>&nbsp;&nbsp;<span class="f">requirements.txt</span></div>
+    <div>&nbsp;&nbsp;<span class="f">README.md</span></div>
+  </div>
+</div>
+
+<!-- ===================== SECTION 10: FINE TUNING ===================== -->
+<div class="section">
+  <div class="section-header"><span class="num">10</span><h2>Fine-Tuning Decision Guide</h2></div>
+  <div class="info-box tip">
+    <span class="ico">✅</span>
+    <p><strong>Start with RAG + SQL Agent + Prompt Engineering.</strong> Fine-tuning is only done in Phase 6 if the model still makes consistent mistakes on HR abbreviations (CL, EL, HPL, DA, HRA) or SQL generation errors.</p>
+  </div>
+
+  <table style="margin-top:20px;">
+    <thead><tr><th>Problem</th><th>Solution</th><th>Priority</th></tr></thead>
+    <tbody>
+      <tr><td>Model doesn't know HR leave rules</td><td>📖 RAG (add policy PDFs)</td><td>✅ First</td></tr>
+      <tr><td>Wrong employee data returned</td><td>🔍 Fix SQL Agent / schema</td><td>✅ Second</td></tr>
+      <tr><td>Vague non-HR answers</td><td>📝 Better system prompt</td><td>✅ Third</td></tr>
+      <tr><td>Model doesn't know "CL", "EL", "HPL"</td><td>🔧 Fine-tune (QLoRA, 500+ Q&amp;A pairs)</td><td>⚡ Last resort</td></tr>
+      <tr><td>Wrong SQL generated repeatedly</td><td>🔧 Fine-tune text-to-SQL dataset</td><td>⚡ Last resort</td></tr>
+    </tbody>
+  </table>
+</div>
+
+</div><!-- end content -->
+
+<footer>
+  <p>🏛️ HR SQL AI Assistant — Architecture Roadmap</p>
+  <p style="margin-top:8px;">Stack: Ollama · Streamlit · LangGraph · LangChain · ChromaDB · SQLite · RAGAS</p>
+  <p style="margin-top:8px; font-size:12px;">Generated: March 2026</p>
+</footer>
+
+</body>
+</html>
